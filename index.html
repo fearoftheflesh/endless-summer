@@ -99,8 +99,7 @@
           <div>
             <h3>Browser patcher</h3>
             <p>
-              Choose the unpatched .nds file from your Japanese cartridge (AURJ, 64 MiB). Patching
-              runs on your device.
+              Choose your Japanese cartridge dump (.nds, 64 MiB, game code AURJ). The browser patches it on your device.
             </p>
             <form id="patch-form">
               <label for="rom">Japanese Nintendo DS ROM</label
@@ -128,7 +127,7 @@
           </div>
           <aside class="download">
             <h3>Using another patcher?</h3>
-            <p>Use the BPS file below with your Japanese .nds as the source.</p>
+            <p>Choose the Japanese .nds as your source file, then load this patch.</p>
             <a
               class="btn line"
               id="bps"
@@ -151,14 +150,26 @@
         </div>
         <details class="feedback-panel">
           <summary>Report a bug, leave feedback, or help with QC</summary>
-          <p>We’re looking for playtesters. Even one route helps. Keep an eye out for clipped text,
-            missing captions, or choices that take you to the wrong scene.</p>
+          <p>Found a line that runs off the DS screen? Tell us where you saw it. If you’d like to test a route, choose “Volunteer for QC.”</p>
           <form id="project-feedback" hidden>
             <label for="feedback-category">What’s this about?</label>
             <select name="category" id="feedback-category">
               <option value="bug">Bug report</option><option value="feedback">General feedback</option>
               <option value="qc">Volunteer for QC</option>
             </select>
+            <label for="feedback-platform">Platform <span id="platform-requirement">(required for bugs)</span></label>
+            <input id="feedback-platform" name="platform" list="platform-examples" maxlength="64"
+              placeholder="e.g. DS Lite with an R4, or melonDS on Windows" />
+            <datalist id="platform-examples">
+              <option value="Nintendo DS / DS Lite"></option>
+              <option value="Nintendo DSi"></option>
+              <option value="Nintendo 3DS / 2DS"></option>
+              <option value="melonDS"></option>
+              <option value="DeSmuME"></option>
+              <option value="Delta on iOS"></option>
+              <option value="DraStic on Android"></option>
+              <option value="Not sure"></option>
+            </datalist>
             <label for="feedback-message">Message</label>
             <span id="feedback-hint"></span>
             <textarea name="message" id="feedback-message" rows="4" required minlength="10"
@@ -173,8 +184,7 @@
       <section id="map">
         <h2 class="rule">Tomobiki street map</h2>
         <p>
-          Looking for someone? Pick the hour on Ataru’s clock, then choose a name. The numbers on
-          each district show how many matching spots you can check.
+          Set the map to the hour on Ataru’s clock and pick a character. Each district shows how many places to look.
         </p>
         <div class="atlas-controls">
           <label
@@ -289,8 +299,7 @@
               someone on the lower screen to talk. You can go inside buildings, too.
             </p>
             <p>
-              During a conversation, try touching the character with the stylus. Her reaction can
-              change as you get to know her.
+              Tap a character while she’s talking. Her reaction can change as you get to know her.
             </p>
             <h3>Watch the clock</h3>
             <p>
@@ -314,7 +323,7 @@
       </details>
       <details id="routes" class="guide-fold">
         <summary>Character routes</summary>
-        <p>Pick a portrait for places to look and events to watch for. The endings are left out.</p>
+        <p>Pick a portrait for meeting spots and dates to mark on the calendar.</p>
         <details class="heart-note">
           <summary>Which hearts should I raise?</summary>
           <p>
