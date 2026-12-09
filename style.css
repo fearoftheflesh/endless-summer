@@ -754,3 +754,6 @@ footer {
 #project-feedback { gap: .35rem; }
 #feedback-hint { font-size: .9em; }
 #feedback-message { width: 100%; font: inherit; resize: vertical; }
+
+#feedback-platform { box-sizing: border-box; width: 100%; font: inherit; }
+#platform-requirement { font-size: .85em; font-weight: normal; }
