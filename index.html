@@ -127,16 +127,13 @@
           </div>
           <aside class="download">
             <h3>Using another patcher?</h3>
-            <p>For 0249 (SCZ), apply the
-              <a id="scz-compat" href="assets/scz-compat.bps" download="Endless_Summer_0249_Compatibility.bps">compatibility patch</a>
-              first. Use the resulting .nds as the source for the English patch. The standard Japanese dump only needs the English patch.</p>
-            <a
-              class="btn line"
-              id="bps"
-              href="assets/current.bps"
-              download="Endless_Summer_English.bps"
-              >Download the BPS patch</a
-            >
+            <p>Choose your .nds above and click Apply English patch. You can then save one BPS for that exact dump.</p>
+            <a class="btn line" id="matched-bps" hidden>Save matching BPS</a>
+            <details>
+              <summary>Download without choosing a ROM</summary>
+              <p>For the standard Japanese dump (5E49021C) only.</p>
+              <a id="bps" href="assets/current.bps" download="Endless_Summer_English.bps">Download standard BPS</a>
+            </details>
             <p class="fine">
               Includes translated dialogue, menus, graphics
               and in-game captions for Lum’s 61 voice clips.
@@ -147,7 +144,7 @@
               <code>63305cc741b7177299b3777f80dc553600bf9c1b96a5701daa32744ea90a46db</code>
               <p>SHA-256 · 0249 (SCZ) Japanese ROM (CRC32 C5F44614)</p>
               <code>bbd8a14f3383b676689b6dfd2d8ca58fc2ae3f6b23cb44f5758f6a726c2c520d</code>
-              <p>SHA-256 · English BPS</p>
+              <p>SHA-256 · standard English BPS</p>
               <code id="patch-hash">Loading…</code>
             </details>
           </aside>
@@ -520,7 +517,7 @@
     <script src="map-data.js"></script>
     <script src="map.js"></script>
     <script src="guide.js"></script>
-    <script src="patcher.js?v=0249"></script>
+    <script src="patcher.js?v=one-step"></script>
     <script type="module" src="feedback/form.mjs"></script>
   </body>
 </html>

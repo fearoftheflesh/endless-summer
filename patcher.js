@@ -74,11 +74,60 @@ function applyBps(source, patch) {
   return target;
 }
 
+// Encode differences against the player's original file so an external
+// patcher can produce the verified English output in one pass.
+function directPatch(source, target) {
+  const parts = [new TextEncoder().encode('BPS1')];
+  function number(value) {
+    const bytes = [];
+    while (value >= 128) {
+      bytes.push(value & 127);
+      value = Math.floor(value / 128) - 1;
+    }
+    bytes.push(value | 128);
+    parts.push(Uint8Array.from(bytes));
+  }
+  number(source.length);
+  number(target.length);
+  number(0);
+  let start = 0;
+  while (start < target.length) {
+    const changed = source[start] !== target[start];
+    let end = start + 1;
+    if (changed) {
+      // Include short identical gaps in literals to avoid tiny copy commands.
+      let lastChange = start;
+      while (end < target.length && end - lastChange <= 8) {
+        if (source[end] !== target[end]) lastChange = end;
+        end++;
+      }
+      end = lastChange + 1;
+    } else {
+      while (end < target.length && source[end] === target[end]) end++;
+    }
+    number((end - start - 1) * 4 + (changed ? 1 : 0));
+    if (changed) parts.push(target.subarray(start, end));
+    start = end;
+  }
+  const length = parts.reduce((sum, part) => sum + part.length, 0);
+  const patch = new Uint8Array(length + 12);
+  let offset = 0;
+  for (const part of parts) {
+    patch.set(part, offset);
+    offset += part.length;
+  }
+  const footer = new DataView(patch.buffer, length);
+  footer.setUint32(0, crc32(source), true);
+  footer.setUint32(4, crc32(target), true);
+  footer.setUint32(8, crc32(patch.subarray(0, -4)), true);
+  return patch;
+}
+
 const sourceHash = '63305cc741b7177299b3777f80dc553600bf9c1b96a5701daa32744ea90a46db';
 const sczHash = 'bbd8a14f3383b676689b6dfd2d8ca58fc2ae3f6b23cb44f5758f6a726c2c520d';
 
-async function fetchPatch(selector = '#bps') {
-  const response = await fetch(document.querySelector(selector).href, {cache: 'no-cache'});
+async function fetchPatch(url = document.querySelector('#bps').href) {
+  const response = await fetch(url, {cache: 'no-cache'});
   if (!response.ok) throw Error('Could not load the patch. Retry the download.');
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -100,8 +149,13 @@ const picker = document.querySelector('#rom'),
   statusLine = document.querySelector('#status');
 const result = document.querySelector('#save'),
   button = document.querySelector('#apply');
-let outputUrl;
+const matched = document.querySelector('#matched-bps');
+let outputUrl, patchUrl;
 function clearResult() {
+  if (patchUrl) URL.revokeObjectURL(patchUrl);
+  patchUrl = null;
+  matched.hidden = true;
+  matched.removeAttribute('href');
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   result.hidden = true;
   result.removeAttribute('href');
@@ -124,11 +178,11 @@ document.querySelector('#patch-form').onsubmit = async (event) => {
     if (file.size !== 67108864)
       throw Error('Use the extracted, untrimmed 64 MiB Japanese .nds file.');
     statusLine.textContent = 'Checking the cartridge dump…';
-    let source = new Uint8Array(await file.arrayBuffer());
+    const original = new Uint8Array(await file.arrayBuffer());
+    let source = original;
     const digest = await hash(source);
     if (digest === sczHash) {
-      statusLine.textContent = 'Preparing the 0249 (SCZ) dump…';
-      source = applyBps(source, await fetchPatch('#scz-compat'));
+      source = applyBps(source, await fetchPatch('assets/scz-compat.bps'));
       if (await hash(source) !== sourceHash)
         throw Error('The 0249 compatibility patch failed verification.');
     } else if (digest !== sourceHash)
@@ -136,7 +190,15 @@ document.querySelector('#patch-form').onsubmit = async (event) => {
         'Unknown ROM checksum. Check your Japanese .nds against the two hashes under File verification.',
       );
     statusLine.textContent = 'Applying the English patch…';
-    const target = applyBps(source, await fetchPatch());
+    const english = await fetchPatch();
+    const target = applyBps(source, english);
+    const patch = digest === sczHash ? directPatch(original, target) : english;
+    const variant = digest === sczHash ? '0249 SCZ' : 'standard';
+    patchUrl = URL.createObjectURL(new Blob([patch], { type: 'application/octet-stream' }));
+    matched.href = patchUrl;
+    matched.download = 'Endless_Summer_English_' + variant.replace(' ', '_') + '.bps';
+    matched.textContent = 'Save BPS for ' + variant + ' ROM';
+    matched.hidden = false;
     outputUrl = URL.createObjectURL(new Blob([target], { type: 'application/octet-stream' }));
     result.href = outputUrl;
     result.hidden = false;
