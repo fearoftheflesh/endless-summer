@@ -75,9 +75,11 @@ function applyBps(source, patch) {
 }
 
 const sourceHash = '63305cc741b7177299b3777f80dc553600bf9c1b96a5701daa32744ea90a46db';
-async function fetchPatch() {
-  const response = await fetch(document.querySelector('#bps').href, {cache: 'no-cache'});
-  if (!response.ok) throw Error('Could not load the English patch. Retry the download.');
+const sczHash = 'bbd8a14f3383b676689b6dfd2d8ca58fc2ae3f6b23cb44f5758f6a726c2c520d';
+
+async function fetchPatch(selector = '#bps') {
+  const response = await fetch(document.querySelector(selector).href, {cache: 'no-cache'});
+  if (!response.ok) throw Error('Could not load the patch. Retry the download.');
   return new Uint8Array(await response.arrayBuffer());
 }
 document.querySelector('#verification').addEventListener('toggle', async (event) => {
@@ -122,11 +124,16 @@ document.querySelector('#patch-form').onsubmit = async (event) => {
     if (file.size !== 67108864)
       throw Error('Use the extracted, untrimmed 64 MiB Japanese .nds file.');
     statusLine.textContent = 'Checking the cartridge dump…';
-    const source = new Uint8Array(await file.arrayBuffer()),
-      digest = await hash(source);
-    if (digest !== sourceHash)
+    let source = new Uint8Array(await file.arrayBuffer());
+    const digest = await hash(source);
+    if (digest === sczHash) {
+      statusLine.textContent = 'Preparing the 0249 (SCZ) dump…';
+      source = applyBps(source, await fetchPatch('#scz-compat'));
+      if (await hash(source) !== sourceHash)
+        throw Error('The 0249 compatibility patch failed verification.');
+    } else if (digest !== sourceHash)
       throw Error(
-        'This file does not match the clean Japanese release. Start with an unmodified AURJ dump.',
+        'Unknown ROM checksum. Check your Japanese .nds against the two hashes under File verification.',
       );
     statusLine.textContent = 'Applying the English patch…';
     const target = applyBps(source, await fetchPatch());

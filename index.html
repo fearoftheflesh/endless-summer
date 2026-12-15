@@ -99,7 +99,7 @@
           <div>
             <h3>Browser patcher</h3>
             <p>
-              Choose your Japanese cartridge dump (.nds, 64 MiB, game code AURJ). The browser patches it on your device.
+              Choose either Japanese AURJ dump (64 MiB), including 0249 (SCZ). The browser detects the version and patches it on your device.
             </p>
             <form id="patch-form">
               <label for="rom">Japanese Nintendo DS ROM</label
@@ -127,7 +127,9 @@
           </div>
           <aside class="download">
             <h3>Using another patcher?</h3>
-            <p>Choose the Japanese .nds as your source file, then load this patch.</p>
+            <p>For 0249 (SCZ), apply the
+              <a id="scz-compat" href="assets/scz-compat.bps" download="Endless_Summer_0249_Compatibility.bps">compatibility patch</a>
+              first. Use the resulting .nds as the source for the English patch. The standard Japanese dump only needs the English patch.</p>
             <a
               class="btn line"
               id="bps"
@@ -141,8 +143,10 @@
             </p>
             <details id="verification">
               <summary>File verification</summary>
-              <p>SHA-256 · clean Japanese ROM</p>
+              <p>SHA-256 · standard Japanese ROM (CRC32 5E49021C)</p>
               <code>63305cc741b7177299b3777f80dc553600bf9c1b96a5701daa32744ea90a46db</code>
+              <p>SHA-256 · 0249 (SCZ) Japanese ROM (CRC32 C5F44614)</p>
+              <code>bbd8a14f3383b676689b6dfd2d8ca58fc2ae3f6b23cb44f5758f6a726c2c520d</code>
               <p>SHA-256 · English BPS</p>
               <code id="patch-hash">Loading…</code>
             </details>
@@ -516,7 +520,7 @@
     <script src="map-data.js"></script>
     <script src="map.js"></script>
     <script src="guide.js"></script>
-    <script src="patcher.js?v=single-file"></script>
+    <script src="patcher.js?v=0249"></script>
     <script type="module" src="feedback/form.mjs"></script>
   </body>
 </html>
